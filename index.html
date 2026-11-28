@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Dal Sugar Tracker</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16202a;--mut:#5b6b78;--line:#c9d2d9;--pri:#1f4e78;--on:#fff;--hd:#fff2cc;--tot:#d9e1f2;--ok:#d9f2d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--card:#1a232c;--ink:#e8eef3;--mut:#9fb0bd;--line:#33424f;--pri:#4a86b8;--hd:#3a3520;--tot:#243447;--ok:#1d3a25}}
+:root[data-theme="dark"]{--bg:#10161c;--card:#1a232c;--ink:#e8eef3;--mut:#9fb0bd;--line:#33424f;--pri:#4a86b8;--hd:#3a3520;--tot:#243447;--ok:#1d3a25}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Arial,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+.top{background:var(--pri);color:var(--on);padding:6px 8px 7px}
+.tabs{display:flex;gap:5px}.tabs button{flex:1;border:1px solid #ffffff88;background:transparent;color:var(--on);border-radius:6px;padding:6px 2px;font-weight:700;font-size:13px}
+.tabs button.on{background:#fff;color:#1f4e78}
+.row2{display:flex;gap:5px;margin-top:6px;align-items:center}
+select{flex:1;min-width:0;padding:5px 3px;border-radius:6px;border:0;font-size:13px;background:#fff;color:#16202a}
+.row2 button{border:0;border-radius:6px;padding:6px 8px;font-weight:700;font-size:13px;white-space:nowrap;background:#ffffff33;color:var(--on)}
+#share{background:#ffd24d;color:#222}
+.st{font-size:11px;color:var(--mut);padding:3px 8px 2px;height:18px}
+.scroll{flex:1;overflow-y:auto;background:var(--card);margin:0 4px 4px;border:1px solid var(--line);border-radius:6px}
+.grid{display:grid;grid-template-columns:7fr 33fr 15fr 11fr 15fr 11fr;min-height:100%}
+.grid>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;min-width:0;overflow:hidden}
+.grid>div.h{background:var(--hd);font-weight:700;position:sticky;top:0;z-index:2}
+.grid>div.n{justify-content:flex-start;padding-left:4px;font-size:11px;white-space:nowrap;display:block;text-overflow:ellipsis;line-height:2.2}
+.grid>div.f{background:var(--tot);font-weight:700;position:sticky;bottom:0;z-index:2;font-size:11px}
+.grid>div.ok{background:var(--ok)}
+.grid input[type=text]{width:100%;height:100%;border:0;background:transparent;color:inherit;font-size:13px;padding:0 3px;text-align:right;outline:0;min-width:0}
+.grid input[type=text]:focus{background:#7bb8e633}
+.grid input[type=checkbox]{width:19px;height:19px;accent-color:#2e9e4f}
+.ov{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;padding:12px}
+.ov img{max-width:100%;max-height:78%;border-radius:6px;background:#fff}.ov p{color:#fff;font-size:14px;text-align:center}
+.ov button{border:0;border-radius:8px;padding:10px 18px;font-weight:700;background:#ffd24d;margin:4px}
+.pb{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:10px;padding:12px}
+.pb textarea{width:100%;height:42vh;font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.pb p{color:var(--mut);margin:0 0 6px;font-size:12px;text-align:left}
+</style></head><body>
+<div id="app">
+ <div class="top">
+  <div class="tabs" id="tabs"></div>
+  <div class="row2"><select id="mo"></select><select id="yr"></select><button id="paste">Paste</button><button id="share">Image</button></div>
+ </div>
+ <div class="st" id="st">Saves automatically</div>
+ <div class="scroll"><div class="grid" id="grid"></div></div>
+</div>
+<div class="ov" id="ov"><p>Long-press the image to save or share</p><img id="ovi" alt="Tracker image"><button id="ovc">Close</button></div>
+<div class="ov" id="pv"><div class="pb"><p><b>Paste this month list.</b> Copy from Excel: Name, Dal, Sugar (3 columns). Or only 2 number columns (Dal, Sugar) to fill the names already shown, in order.</p><textarea id="pt" placeholder="SAMIR KR DEY&#9;325&#9;326"></textarea><div style="text-align:center"><button id="pa">Apply</button><button id="pc">Cancel</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const BASE={"Rohmoria":[["Jadab Dutta",134,133],["Sushil Saikia",218,215],["Durlov Gogoi",172,172],["Lambheswar Chatradhara",176,176],["Juran Das",176,171],["Ranjan Dutta",200,199],["Sukuma Das",141,141],["Aneswar Das",132,132],["Mira Kurmi",108,107],["Amio Gohain",134,125],["Prabin Saikia",121,122],["Kanaklata Saikia",153,151],["Gohen Gogoi",197,197],["Punaram Kouch",153,148],["Numal Dangoria",173,171],["Prabitra Gohain",190,189],["Kameswar Chetia",167,167],["Dipen Gogoi",193,184],["Rezina Murah",106,95],["M/S Paramananda Enterprise",269,269],["Sobha Keshari",286,285],["Subal Koiri",160,160],["Utpal Gogoi",170,170],["Ghanakanta Dutta",154,153],["Atmaram Agarwala",267,371],["Juwala Prasad  Dhamuka",208,207],["Rezina Begum",192,192],["Deepjyoti Das",227,226],["Sumadhar Dutta",54,54]],"Bokul":[["Swargajyoti Patra",211,210],["Deba Kt. Neog",207,207],["Biswajit Mech",140,140],["Joy Prakash Sah",114,114],["Gubin Mech",108,108],["Guna Dhar Gogoi",46,47],["Dipak Gurung",113,112],["Janaklal Patuwari",131,131],["Smti. Achala Kumari Keshri",64,64],["Karuna Bhaju",479,479],["Noor Hussain",122,122],["Tanbi Ahmed",268,268],["Numal Gogoi",157,157],["Tahir Uddin Ahmed",170,170],["Hira Hazarika",134,133],["Tijen Chetia",81,81],["Paban Munda",124,123],["Jayanta Hazarika",261,261],["Nabihussain",114,110],["Salim Ullah Shaikh",65,61],["Abdul Kadir",77,78],["Lena Chetia",153,153],["Bhadra Kt.Gohain",61,60],["Sakhina Begum",141,141],["Dinesh Das",96,96],["Manjumani Phukan",117,116],["Jitu Kumar Das",169,168],["Ajanta Hazarika",115,115],["Bhikham Ch Jain",71,66]],"DWCCS":[["Samir Kr Dey",325,326],["Utpal Sengupta",347,347],["M/S Ree Enterprise (Khagen Sonowal)",143,141],["Noor Rahim",137,137],["Moloy Kanti Chakraborty",160,158],["Sri Mukunda Das",337,337],["Krishna Dey",438,439],["M/S Laxmi Enterpriese",212,214],["Railway Consumer Co Op Society Dbr",265,265],["Krishna & Bishnu Debnath",260,260],["Prakash Sharma",497,500]]};
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const $=i=>document.getElementById(i);
+let soc="Rohmoria";
+const now=new Date();
+MON.forEach((m,i)=>$("mo").add(new Option(m,i+1)));
+for(let y=2026;y<=2032;y++)$("yr").add(new Option(y,y));
+$("mo").value=12;$("yr").value=2026;
+const ym=()=>$("yr").value+"-"+$("mo").value;
+const key=()=>`dstrack-v1|${soc}|${ym()}`;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const num=v=>{const x=parseFloat(String(v).replace(/,/g,""));return isNaN(x)?0:x};
+const fmt=x=>String(Math.round(x*100)/100);
+let rows=[];
+function defaults(){const dec=ym()=="2026-12";return BASE[soc].map(r=>[r[0],dec?String(r[1]):"",dec?String(r[2]):"",0,0])}
+function load(){let r=null;try{r=JSON.parse(localStorage.getItem(key())||"null")}catch(e){}rows=r&&r.length?r:defaults()}
+function save(){try{localStorage.setItem(key(),JSON.stringify(rows));$("st").textContent="Saved "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(e){$("st").textContent="Cannot save here. Use Image as backup."}}
+function tabs(){$("tabs").innerHTML=["Rohmoria","Bokul","DWCCS"].map(k=>`<button data-s="${k}" class="${k==soc?"on":""}">${k}</button>`).join("")}
+function render(){
+ const g=$("grid");g.style.gridTemplateRows=`26px repeat(${rows.length},minmax(23px,1fr)) 30px`;
+ let h=["SL","Name","Dal kg","Dal","Sugar kg","Sugar"].map(x=>`<div class="h">${x}</div>`).join("");
+ rows.forEach((r,i)=>{const o=r[3]&&r[4]?" ok":"";
+  h+=`<div class="${o}">${i+1}</div><div class="n${o}" title="${esc(r[0])}">${esc(r[0])}</div><div class="${o}"><input type="text" inputmode="decimal" data-i="${i}" data-k="1" value="${esc(r[1])}" aria-label="Dal kg ${i+1}"></div><div class="${o}"><input type="checkbox" data-i="${i}" data-k="3" ${r[3]?"checked":""} aria-label="Dal received ${i+1}"></div><div class="${o}"><input type="text" inputmode="decimal" data-i="${i}" data-k="2" value="${esc(r[2])}" aria-label="Sugar kg ${i+1}"></div><div class="${o}"><input type="checkbox" data-i="${i}" data-k="4" ${r[4]?"checked":""} aria-label="Sugar received ${i+1}"></div>`});
+ h+=`<div class="f"></div><div class="f">TOTAL</div><div class="f" id="fd"></div><div class="f" id="fdt"></div><div class="f" id="fs"></div><div class="f" id="fst"></div>`;
+ g.innerHTML=h;totals()}
+function totals(){let d=0,s=0,dt=0,st=0,dr=0,sr=0;rows.forEach(r=>{d+=num(r[1]);s+=num(r[2]);if(r[3]){dt++;dr+=num(r[1])}if(r[4]){st++;sr+=num(r[2])}});
+ $("fd").textContent=fmt(d);$("fs").textContent=fmt(s);$("fdt").textContent=dt+"/"+rows.length;$("fst").textContent=st+"/"+rows.length;
+ $("st").textContent=`Dal got ${fmt(dr)} of ${fmt(d)} kg | Sugar got ${fmt(sr)} of ${fmt(s)} kg`}
+$("grid").addEventListener("input",e=>{const t=e.target,i=t.dataset.i;if(i===undefined||t.type=="checkbox")return;rows[i][t.dataset.k]=t.value;totals();save()});
+$("grid").addEventListener("change",e=>{const t=e.target;if(t.type!="checkbox")return;rows[t.dataset.i][t.dataset.k]=t.checked?1:0;save();render()});
+$("tabs").addEventListener("click",e=>{const s=e.target.dataset.s;if(s){soc=s;tabs();load();render()}});
+$("mo").onchange=$("yr").onchange=()=>{load();render()};
+$("paste").onclick=()=>{$("pt").value="";$("pv").style.display="flex"};
+$("pc").onclick=()=>$("pv").style.display="none";
+$("pa").onclick=()=>{
+ const L=$("pt").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[];
+ L.forEach(l=>{let t=l.indexOf("\t")>=0?l.split("\t"):(l.indexOf(",")>=0&&/,\s*[\d.]+\s*,\s*[\d.]+\s*$/.test(l)?l.split(","):l.split(/\s{2,}/));
+  t=t.map(x=>x.trim()).filter(x=>x!=="");const isN=x=>/^[\d,.]+$/.test(x);
+  if(t.length>=2&&isN(t[t.length-1])&&isN(t[t.length-2])){const s=t.pop(),d=t.pop();if(t.length>1&&isN(t[0]))t.shift();out.push([t.join(" "),d.replace(/,/g,""),s.replace(/,/g,"")])}});
+ if(!out.length){$("st").textContent="Nothing readable. Need Name, Dal, Sugar per line.";$("pv").style.display="none";return}
+ if(out.every(o=>!o[0])){out.forEach((o,i)=>{if(rows[i]){rows[i][1]=o[1];rows[i][2]=o[2]}})}
+ else rows=out.map(o=>[o[0],o[1],o[2],0,0]);
+ save();render();$("pv").style.display="none"};
+$("ovc").onclick=()=>$("ov").style.display="none";
+$("share").onclick=async()=>{const b=$("share"),old=b.textContent;b.textContent="...";b.disabled=true;
+ try{if(!window.html2canvas)throw new Error("Image tool not loaded. Check internet.");
+  let d=0,s=0;const tr=rows.map((r,i)=>{d+=num(r[1]);s+=num(r[2]);return `<tr><td class="c">${i+1}</td><td class="l">${esc(r[0])}</td><td>${r[1]?fmt(num(r[1])):""}</td><td class="c">${r[3]?"&#10003;":""}</td><td>${r[2]?fmt(num(r[2])):""}</td><td class="c">${r[4]?"&#10003;":""}</td></tr>`}).join("");
+  const w=document.createElement("div");w.style.cssText="position:fixed;left:-9999px;top:0;width:720px;background:#fff;color:#111;font-family:Arial,sans-serif;padding:18px";
+  w.innerHTML=`<style>.x table{border-collapse:collapse;width:100%;font-size:19px}.x td,.x th{border:1px solid #999;padding:5px 7px;text-align:right}.x th{background:#fff2cc}.x .c{text-align:center;color:#176b2c;font-weight:bold}.x .l{text-align:left}.x tr.t td{background:#d9e1f2;font-weight:bold}</style><div class="x"><div style="background:#1f4e78;color:#fff;padding:12px 14px;margin-bottom:8px"><div style="font-size:28px;font-weight:bold">${soc} - Dal &amp; Sugar</div><div style="font-size:19px">${MON[$("mo").value-1]} ${$("yr").value} - ${rows.length} FPS - &#10003; = received</div></div><table><tr><th>SL</th><th>Name</th><th>Dal kg</th><th>Dal</th><th>Sugar kg</th><th>Sugar</th></tr>${tr}<tr class="t"><td></td><td class="l">TOTAL</td><td>${fmt(d)}</td><td class="c">${rows.filter(r=>r[3]).length}/${rows.length}</td><td>${fmt(s)}</td><td class="c">${rows.filter(r=>r[4]).length}/${rows.length}</td></tr></table></div>`;
+  document.body.appendChild(w);const cv=await html2canvas(w,{scale:2,backgroundColor:"#ffffff"});w.remove();
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  const file=new File([blob],`${soc}_DalSugar_${MON[$("mo").value-1]}_${$("yr").value}.png`,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:soc+" Dal Sugar"})}catch(e){}}
+  else{$("ovi").src=cv.toDataURL("image/png");$("ov").style.display="flex"}
+ }catch(e){$("st").textContent=e.message||"Could not make image"}
+ b.textContent=old;b.disabled=false};
+tabs();load();render();
+</script></body></html>
